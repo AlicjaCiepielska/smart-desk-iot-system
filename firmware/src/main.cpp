@@ -1,4 +1,3 @@
-
 #include <Arduino.h>
 #include <Wire.h>
 #include <SPI.h>
@@ -25,6 +24,10 @@
 #define BH1750_ADDR 0x23
 #define BME280_ADDR 0x76
 #define VL53L0X_ADDR 0x29
+
+// XSHUT czujnika odleglosci podlaczony do GPIO 4
+// (jesli XSHUT idzie do 3V3 lub jest niepodlaczony, nic sie nie stanie)
+#define XSHUT_PIN 4
 
 // ======================================
 // 2. OBIEKTY I ZMIENNE
@@ -180,7 +183,7 @@ void setup() {
 
     // Uruchomienie I2C
     Wire.begin(I2C_SDA, I2C_SCL);
-    Wire.setClock(50000);
+    Wire.setClock(100000);   // 100 kHz - standard dla VL53L0X
 
     // Wykrywanie wszystkich urzadzen
     scanI2C();
@@ -210,8 +213,17 @@ void setup() {
     if (checkAddress(VL53L0X_ADDR)) {
         Serial.println("VL53L0X wykryty pod 0x29");
 
+        // Reset czujnika przez XSHUT przed inicjalizacja
+        pinMode(XSHUT_PIN, OUTPUT);
+        digitalWrite(XSHUT_PIN, LOW);
+        delay(20);
+        digitalWrite(XSHUT_PIN, HIGH);
+        delay(20);
+
+        // Tryb dalekiego zasiegu (LONG_RANGE)
         loxReady = lox.begin(
-            VL53L0X_ADDR, true, &Wire
+            VL53L0X_ADDR, true, &Wire,
+            Adafruit_VL53L0X::VL53L0X_SENSE_LONG_RANGE
         );
     } else {
         Serial.println("BRAK odpowiedzi z 0x29!");
