@@ -39,6 +39,18 @@ constexpr uint32_t DISTANCE_TIMEOUT_MS = 1000;
 // Ile ostatnich pomiarow odleglosci usredniamy
 constexpr uint8_t DISTANCE_AVG_COUNT = 5;
 
+// ---------- Tryb dzien / noc ----------
+// Ponizej LUX_NIGHT_BELOW przez NIGHT_SWITCH_MS -> ekran nocny,
+// powyzej LUX_DAY_ABOVE przez NIGHT_SWITCH_MS -> ekran dzienny.
+// Dwa rozne progi (histereza), zeby ekran nie mrugal na granicy.
+constexpr float    LUX_NIGHT_BELOW = 15.0f;
+constexpr float    LUX_DAY_ABOVE   = 40.0f;
+constexpr uint32_t NIGHT_SWITCH_MS = 3000;
+
+// Mruganie stworka (tylko w dzien)
+constexpr uint32_t BLINK_EVERY_MS = 3200;
+constexpr uint32_t BLINK_LEN_MS   = 160;
+
 // ---------- Kolory (RGB565) ----------
 // Funkcja liczy kolor w formacie ekranu z "zwyklego" RGB 0-255.
 constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
